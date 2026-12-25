@@ -1,26 +1,59 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 const vscode = require("vscode");
+const path = require("path");
+const fs = require("fs");
 
 // This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
-
 /**
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
-  // Use the console to output diagnostic information (console.log) and errors (console.error)
-  // This line of code will only be executed once when your extension is activated
-  console.log("uvirun is now active!");
+  console.log('Congratulations, your extension "uvirun" is now active!');
 
-  // The command has been defined in the package.json file
-  // Now provide the implementation of the command with  registerCommand
-  // The commandId parameter must match the command field in package.json
-  const disposable = vscode.commands.registerCommand("uvirun.run", function () {
-    // The code you place here will be executed every time your command is executed
+  const disposable = vscode.commands.registerCommand("uvirun.run", async () => {
+    vscode.window.showInformationMessage("UviRun is Working!");
 
-    // Display a message box to the user
-    vscode.window.showInformationMessage("Uvirun is Working!");
+    // check for folders in the workspace
+    const folders = vscode.workspace.workspaceFolders;
+    if (folders && folders.length != 0) {
+      const workSpace = folders[0].uri.fsPath;
+      const configFileName = "uvirun.json";
+      const configPath = path.join(workSpace, configFileName);
+
+      // check if the file exists
+      if (fs.existsSync(configPath)) {
+        const content = fs.readFileSync(configPath, "utf-8");
+        const configObject = JSON.parse(content);
+        const command = `uvicorn ${configObject.app} --reload`;
+        const terminal = vscode.window.createTerminal("UviRun");
+        // run the command here
+        terminal.sendText(command);
+        terminal.show();
+      }
+      // ask the detial about commands
+      else {
+        const commandDetial = {};
+        // get app path
+        const app = await vscode.window.showInputBox({
+          prompt: "Enter your relative app path",
+          value: "main:app",
+          placeHolder: "Eg. main:app",
+        });
+        // get port number
+        const port = await vscode.window.showInputBox({
+          prompt: "Enter port number",
+          value: "8000",
+          placeHolder: "Port Number Eg. 8000",
+        });
+        // get autoReload
+        const autoReload = await vscode.window.showQuickPick(["Yes", "No"], {
+          placeHolder: "Enable reload ",
+        });
+      }
+    }
+    // thorw error for workspace no exits
+    else {
+      throw new Error("No Folders exists.");
+    }
   });
 
   context.subscriptions.push(disposable);
