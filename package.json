@@ -4,6 +4,8 @@
   "description": "Run Uvicorn with one click",
   "version": "0.0.1",
   "license": "MIT",
+  "publisher": "ashtriedtocode",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.150.0"
   },
